@@ -1,91 +1,80 @@
 # Land-cover change and population growth in Orange and Riverside Counties
 
-Capstone project for the Yale Environmental Data Science Certificate.
+Yale Environmental Data Science Certificate · California capstone · 2000–2020
 
-## Project description
+**Population grew faster than developed land in both counties.** Comparing Census counts with land-cover maps for 2000, 2010 and 2020 shows that developed area per resident fell **5.5% in Orange County** and **14.0% in Riverside County** over the two decades.
 
-This project investigates how community expansion relates to changes in the surrounding landscapes of Orange and Riverside Counties, California. It combines land-cover maps with decennial population counts to describe development between 2000 and 2020. The analysis uses three observation years: **2000, 2010, and 2020**.
+![From 2000 to 2020, population and developed area grew by 12.0% and 5.8% in Orange and by 56.5% and 34.5% in Riverside. Developed land per resident declined in both counties.](results/development_and_population.png)
 
-The work builds on identifying variable types, filtering observations, calculating new variables, summarizing groups, and making readable visualizations. It is a descriptive study: an association between population growth and land conversion would not, by itself, establish a causal relationship.
+[Discussion post](docs/discussion_post.md) · [County and year data](results/county_development.csv) · [Changes by period](results/development_change.csv) · [Reproduce the analysis](#reproduce-the-analysis)
 
-## Research questions
+## Research questions and initial findings
 
-1. How much did developed land increase in each county between 2000 and 2020?
-2. Which land-cover categories, such as shrubland, grassland, or agricultural land, most frequently changed into developed land?
-3. How did the amount of developed land per resident change during this period?
+**How much did developed area increase, and how did that change compare with population growth?**
 
-Comparisons will cover 2000-2010, 2010-2020, and the full 2000-2020 period.
+| County | Net gain in developed acres | Developed area growth | Population growth | Developed m² per resident, 2000 → 2020 |
+| --- | ---: | ---: | ---: | ---: |
+| Orange | 17,210 | 5.8% | 12.0% | 420 → 397 |
+| Riverside | 126,205 | 34.5% | 56.5% | 957 → 823 |
 
-## Datasets
+Riverside added more developed acres and saw a larger decline in developed area per person. Even after that decline, the county had just over twice as much developed land per resident as Orange in 2020.
 
-| Dataset | Role in the project | Current status |
+**Which land-cover categories changed most often into developed land?**
+
+Grassland/herbaceous cover accounted for the most acres converted from 2000 to 2020 in both counties, about **7,156 acres in Orange** and **54,702 acres in Riverside**. The largest *share of a starting category* converted was cultivated crops in Orange (57.8%) and pasture/hay in Riverside (43.6%). The [conversion table](results/land_cover_conversions.csv) reports both measures for each decade and the full period.
+
+These are descriptive comparisons. Developed land includes roads, commercial areas and developed open space. A decline in the countywide ratio cannot establish what happened to individual housing lots or whether population growth caused land conversion.
+
+## Data sources
+
+All three public datasets are included as [study-area snapshots](raw_data/README.md). The repository also includes the Census county-code lookup, source links, retrieval dates and checksums.
+
+| Public source | Variables and units | Use in the analysis |
 | --- | --- | --- |
-| [USGS Annual NLCD, Collection 1.2](https://www.usgs.gov/data/annual-national-land-cover-database-nlcd-collection-1-products) | Categorical, 30 m land-cover rasters for exactly 2000, 2010, and 2020 | Selected; raster download and analysis are the next stage |
-| [U.S. Decennial Census county population](https://www.census.gov/library/visualizations/interactive/how-has-our-nations-population-changed.html) | Numeric population counts for the three census years | Downloaded and cleaned; six county-year observations included |
-| [2020 Census TIGER/Line county boundaries](https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.2020.html) | Fixed county study areas; spatial joins using GEOID | Orange and Riverside boundary subset included |
+| [U.S. Decennial Census county population](https://www.census.gov/library/visualizations/interactive/how-has-our-nations-population-changed.html) and [2020 county codes](https://www2.census.gov/geo/docs/reference/codes2020/national_county2020.txt) | `Population` counts people. `Year` is the census year. State, county and group are labels. FIPS codes are text identifiers. | The [California extract](raw_data/population/source_notes.md) combines the 2000 and 2010 Summary File 1 counts with the 2020 Demographic and Housing Characteristics File. Only Total Population enters the analysis. |
+| [2020 Census TIGER/Line counties](https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.2020.html) | County polygons in longitude and latitude (degrees) with five-character `GEOID` values. | The [two polygons](raw_data/boundaries/README.md) define the same study area each year. The script projects them into the land-cover grid in meters. |
+| [USGS Annual NLCD Land Cover, CONUS Collection 1.2](https://www.usgs.gov/centers/eros/science/usgs-eros-archive-land-cover-annual-nlcd-collection-12-land-cover) | A categorical code per 30 m × 30 m cell (900 m²) in 2000, 2010 and 2020. [Codes 21–24](https://www.mrlc.gov/data/legends/annual-nlcd-land-cover-legend) identify developed land. | The [three GeoTIFFs](raw_data/land_cover/README.md) provide developed acres and changes in classification at the same locations. |
 
-The Census source combines 2000 SF1, 2010 SF1, and 2020 DHC data. The repository contains a California extract with all original demographic groups, plus the official county-code lookup. The cleaning script selects only **Total Population**. GEOIDs are text identifiers: **06059** for Orange and **06065** for Riverside.
+## Cleaning and preprocessing
 
-Annual NLCD supports the exact requested years. The project will use all three layers from the same collection, rather than substitute legacy NLCD's 2001, 2011, or 2021 layers. Developed land means classes **21-24**, including developed open space; it is not the same as impervious surface area. Full source links, snapshot dates, and checksums are recorded in [raw_data/README.md](raw_data/README.md).
+1. **Check the Census records.** The [population cleaner](scripts/1_clean_population.py) trims whitespace and validates thousands separators before converting counts to integers. The 4,176 California records contain 24 overlapping groups. Adding them would count some residents multiple times. The script checks each published total against the sum of the two complementary Hispanic or Latino and Not Hispanic or Latino groups. All six totals agree. The [audit](results/population_cleaning_report.txt) found 35 zero-population subgroup rows with dashes in age or percentage fields. No study population count was missing or imputed.
+2. **Match county identifiers.** The population CSV lacks FIPS codes, so the cleaner restricts both sources to California and matches county names to the official lookup. It keeps leading zeros in Orange (`06059`) and Riverside (`06065`), removes equivalent repeated records and rejects conflicting counts or missing county-years.
+3. **Compare the same cells.** The [land-cover cleaner](scripts/1_clean_land_cover.py) verifies each layer’s year, pixel checksum, class codes and 30 m equal-area grid (EPSG:5070). It counts cells whose centers fall inside each county and excludes NoData (250) across all years. [Common coverage](clean_data/county_land_cover.csv) was 99.988% in Orange, where 340 cells were excluded, and 100% in Riverside.
+4. **Join and explore.** The [EDA script](scripts/2_explore_development.py) requires a one-to-one match on `geoid` and `year`. It divides developed acres by residents, converts the ratio to m² per person and compares 2000–2010, 2010–2020 and 2000–2020 directly.
 
-## What is complete for Prompt 2
+Net change is the difference in developed acres between two years. Gross conversion counts land that began in another category and ended as developed. The percentage converted divides those acres by that category’s starting acres. A zero starting area gives `NA`. See the [spatial methods and limitations](docs/land_cover_analysis_plan.md) and [data dictionary](docs/data_dictionary.md) for details.
 
-The commented [population cleaning script](scripts/1_clean_population.py) runs on the included Census data and produces a six-row county-year table. It uses pandas to filter observations, convert counts to numbers, calculate new columns, and summarize each county with `groupby()` and `agg()`. It preserves leading zeros in GEOIDs, joins the official county identifiers with `merge()`, and checks missing values, duplicates, and year coverage.
+## Reproduce the analysis
 
-The population summaries are reproducible outputs. **Land-cover areas, conversion totals, and developed land per resident have not yet been calculated.** The next stage is described in the [land-cover analysis plan](docs/land_cover_analysis_plan.md).
+Use Python 3.13 (tested with 3.13.1). Download and extract the repository or clone it with Git. Open a terminal in the repository folder containing `requirements.txt` and create a virtual environment.
 
-## Measuring land conversion
-
-The conversion table will report both **acres converted** and **the percentage of each starting land-cover category converted**:
-
-```text
-percent_starting_class_converted = 100 * converted_acres / starting_acres
+```sh
+python -m venv .venv
 ```
 
-For example, shrubland may contribute the most converted acres because it occupied more land initially. Dividing by starting shrubland area shows the share of that category lost to development. The denominator is not the total area of all new development. A category with zero starting area receives a missing percentage, not zero percent.
+Activate it with `.\.venv\Scripts\Activate.ps1` in Windows PowerShell or `source .venv/bin/activate` on macOS or Linux. On systems where Python 3 is installed as `python3`, use that command to create the environment.
 
-Each table row will identify the county, start year, end year, starting category, starting acres, converted acres, and percentage converted. Matched raster cells are needed to identify transitions; differences between county-wide category totals cannot identify where new development came from. Gross conversion into development will be reported separately from the net change in developed area.
-
-Developed land per resident will be calculated as `developed_acres / population` for each county and year, using the same 2020 county boundaries and a checked, common raster footprint.
-
-## Repository contents
-
-```text
-raw_data/
-  population/     California Census extract, county codes, source notes
-  boundaries/     Two-county TIGER subset and provenance
-  land_cover/     Instructions for the three Annual NLCD layers
-clean_data/       Cleaned county population table
-scripts/          Download helpers and commented Python preprocessing
-results/          Population growth tables and cleaning checks
-figures/          Reserved for project charts and maps
-docs/             Data dictionary, spatial analysis plan, discussion draft
-```
-
-## Run the population cleaning
-
-Use Python 3.10 or later. From the repository folder, install the packages and run the script:
+Install the [pinned dependencies](requirements.txt) and run the scripts in this order.
 
 ```sh
 python -m pip install -r requirements.txt
 python scripts/1_clean_population.py
+python scripts/1_clean_land_cover.py
+python scripts/2_explore_development.py
+python -m unittest discover -s tests -v
 ```
 
-The included source snapshots make cleaning possible without an API key or network connection after package installation. Rerunning replaces the generated population tables and report, while leaving the source files unchanged.
+Both cleaners must finish before the exploratory analysis. After installation the workflow runs offline without an API key. Rerunning replaces the generated tables, report and figure, leaving the source files unchanged.
 
-Validation used Python 3.13.1 and pandas 2.2.3. Checks covered the six source counts, missing observations, duplicate handling, and consistency after shuffling input rows.
+| Step | What to check |
+| --- | --- |
+| Population cleaning | [Six county-year counts](clean_data/county_population.csv), [decade changes](results/population_change_by_decade.csv), [full-period changes](results/population_change_2000_2020.csv) and the [audit](results/population_cleaning_report.txt) |
+| Land-cover cleaning | [Six area and coverage records](clean_data/county_land_cover.csv) and [72 conversion records](results/land_cover_conversions.csv) |
+| Exploratory analysis | [Six joined observations](results/county_development.csv), [six period comparisons](results/development_change.csv) and the [300 dpi PNG](results/development_and_population.png) |
+| Verification | The [tests](tests/) check source formatting, missing records, spatial alignment, conversion denominators, joins and growth calculations. |
 
-Optional source-refresh helpers also use Python. `python scripts/0_download_population.py` needs only the standard library. `python scripts/0_prepare_boundaries.py` recreates the boundary subset using GeoPandas and pyogrio, included in `requirements.txt`. These helpers need internet access. The national TIGER archive is excluded from Git; the small two-county subset is included.
-
-## Expected outputs and next steps
-
-- Bar charts comparing developed acres by county and year.
-- Maps showing mapped conversions into developed land.
-- Conversion tables showing both acres and the share of each starting category converted.
-- A line chart of developed acres per resident in 2000, 2010, and 2020.
-
-Plots will use clear units, readable labels, and accessible colors. Before comparing rasters, check classification codes, grid alignment, coordinate systems, and missing coverage. Use a fixed 2020 boundary for land-cover summaries and check whether earlier Census geographies are compatible. Annual land classifications and Census Day population counts are not exactly simultaneous. Classification uncertainty, mixed pixels, and county-edge choices will be discussed when interpreting mapped changes.
+**Optional source refresh.** The scripts [0_download_population.py](scripts/0_download_population.py), [0_prepare_boundaries.py](scripts/0_prepare_boundaries.py) and [0_download_land_cover.py](scripts/0_download_land_cover.py) rebuild the inputs. They can download and replace the stored snapshots. For the reported results, skip these scripts. The USGS service can change over time, so compare checksums after a refresh.
 
 ## Assistance
 
-The project idea and research questions were provided by the author. All data and analysis was written by the author. OpenAI Codex assisted with running checks of the codes.
+The project author chose the topic, developed the research questions and wrote the original analysis. OpenAI Codex assisted with this update’s Python scripts, data checks, visualization and documentation.

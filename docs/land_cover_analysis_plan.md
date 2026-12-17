@@ -1,71 +1,27 @@
-# Land-cover analysis plan
+# How the land-cover analysis works
 
-The population preprocessing and county boundary subset are available.
-Land-cover rasters have not been acquired, and no conversion results are
-claimed here. The next stage will use Python: Rasterio for raster data,
-GeoPandas for county boundaries, NumPy for cell comparisons, pandas for
-summary tables, and Matplotlib for charts and maps. Install those additional
-analysis packages when beginning the raster work; the current requirements
-cover population cleaning and boundary preparation.
+The [land-cover cleaner](../scripts/1_clean_land_cover.py) implements the comparisons below. The [exploratory analysis](../scripts/2_explore_development.py) links the resulting areas to Census counts.
 
-Use **Annual NLCD Collection 1.2** land cover for exactly 2000, 2010, and
-2020. Legacy NLCD years such as 2001 and 2011 are not substitutes.
-[USGS product information](https://www.usgs.gov/centers/eros/science/annual-national-land-cover-database)
-and the [user guide](https://www.usgs.gov/centers/eros/science/annual-nlcd-science-product-user-guide)
-document the collection.
+## Fix the study area
 
-Transform the fixed 2020 TIGER/Line county polygons (`06059`, `06065`) into
-the rasters' native CRS. Verify metadata, equal-area projection, 30 m cell
-size, alignment, extent, and class codes. Use the same cell-center county
-mask and cells valid in **all three years**. Report total county cells,
-valid cells, excluded cells, and coverage percentage; investigate incomplete
-coverage before comparing results. NoData 250 and missing cells are not zero.
+The three [Annual NLCD extracts](../raw_data/land_cover/README.md) use the same 30 m grid in the NAD83 / Conus Albers equal-area projection (EPSG:5070). The cleaner verifies the year, coordinates, cell size, coverage of the two counties, class codes, NoData value and pixel checksums. It projects the [2020 county polygons](../raw_data/boundaries/README.md) to this grid and assigns each cell by its center.
 
-Developed land comprises codes 21-24, including developed open space.
-Keep shrub/scrub 52, grassland/herbaceous 71, pasture/hay 81, and crops 82
-separate. If combining agriculture, sum acres and denominators before
-calculating percentages; do not average class percentages.
+A cell must have a valid classification in all three years to enter any comparison. Orange retains 2,732,708 of 2,733,048 county cells (99.988%). The 340 excluded cells, about 76 acres, are missing in all three layers. Riverside retains all 21,016,758 cells. Code 11 (open water) is a valid classification. Code 250 represents missing data.
 
-Compare 2000-2010, 2010-2020, and 2000-2020 directly from each pair of
-endpoints. Gross conversion counts cells starting nondeveloped and ending
-developed. Net developed change is ending developed acres minus starting
-developed acres. The twenty-year transition is not the sum of decade
-transitions. Each conversion percentage uses its own starting class area
-within common coverage as the denominator.
-Endpoint comparisons cannot reveal temporary conversions that reverse
-between observation years.
+## Count developed cells and conversions
 
-The following is an **illustrative calculation** for future transition counts;
-it has not been run on the project's land-cover rasters. `pixels` must
-include unchanged and changed cells.
+The [MRLC legend](https://www.mrlc.gov/data/legends/annual-nlcd-land-cover-legend) defines four developed classes, from developed open space (21) to high intensity (24). Each cell contributes 900 m², or `900 / 4046.8564224` acres. The calculation treats the entire cell as its mapped class. It cannot estimate the fraction covered by pavement.
 
-```python
-developed_codes = [21, 22, 23, 24]
-nondeveloped = transitions.loc[
-    ~transitions["from_code"].isin(developed_codes)
-].copy()
-nondeveloped["converted_pixels"] = nondeveloped["pixels"].where(
-    nondeveloped["to_code"].isin(developed_codes), 0
-)
+Compare **2000–2010**, **2010–2020** and **2000–2020** directly from each pair of maps. A change from one developed intensity to another stays in the developed category.
 
-# Include all destinations in starting area, but only development in conversion.
-conversion = nondeveloped.groupby(
-    ["geoid", "start_year", "end_year", "from_code"], as_index=False
-).agg(
-    starting_pixels=("pixels", "sum"),
-    converted_pixels=("converted_pixels", "sum"),
-)
-acres_per_pixel = 900 / 4046.8564224
-conversion["starting_acres"] = conversion["starting_pixels"] * acres_per_pixel
-conversion["converted_acres"] = conversion["converted_pixels"] * acres_per_pixel
+- **Net change** is developed area at the end minus developed area at the start.
+- **Gross conversion into development** counts cells that start in a nondeveloped category and end in codes 21–24. Summing `converted_acres` across starting categories gives the gross gain. Net change also accounts for cells that left development.
+- **Percentage of a starting class converted** is `100 × converted_acres / starting_acres`. The denominator includes every cell of that starting class in the common study area. If a class was absent at the start, its percentage is undefined and the table records `NA`.
 
-# A zero starting area has no defined conversion percentage; leave it missing.
-starting_area = conversion["starting_acres"].where(conversion["starting_acres"] > 0)
-conversion["percent_starting_class_converted"] = (
-    100 * conversion["converted_acres"] / starting_area
-)
-```
+For example, Orange County had about 20,103 acres of grassland in 2000. Of those, 7,156 acres were mapped as developed in 2020, or 35.6%. The [conversion table](../results/land_cover_conversions.csv) keeps grassland, shrubland, pasture and crops separate.
 
-The 900 square-meter factor applies only after verifying the native 30 m grid.
-Report mapped change with classification uncertainty, and check population
-geography compatibility. Descriptive comparisons cannot establish causation.
+## Compare with population
+
+Join each county’s developed acres to its Census population on the five-character GEOID and year. Divide the area by the number of residents, then multiply acres per resident by 4,046.8564224 to express the result in m² per resident. Each percentage change uses the starting value for that interval. A 20-year comparison uses the two endpoints directly because a cell can change twice.
+
+Mixed cover within a cell, classification errors and small differences along county edges can affect totals. A cell can also change and revert between maps. The analysis uses historical Census totals as published with a fixed 2020 map boundary. It does not reassign historical residents to that boundary. Annual land-cover classifications and Census Day counts can also differ in timing.
