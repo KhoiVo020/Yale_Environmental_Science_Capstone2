@@ -1,11 +1,15 @@
 Decennial Census population preprocessing
 Rows in California source snapshot: 4176
-Exact duplicate selected observations removed: 0
+Source counties: 58
+Source demographic group labels: 24
+Source rows containing an en dash: 35
+Of those, rows reporting zero residents: 35
+Equivalent total or check-group records removed: 0
 Clean county-year observations: 6
 Counties: Orange (06059), Riverside (06065)
 Years per county: 2000, 2010, 2020
+Totals matching Hispanic or Latino plus Not Hispanic or Latino: 6
 Missing population counts: 0
 Missing county identifiers: 0
-Conflicting county-year observations: 0
+Duplicate county-year keys: 0
 Population counts were not estimated or imputed.
-Land-cover areas and conversions have not yet been calculated.
