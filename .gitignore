@@ -7,3 +7,6 @@ Thumbs.db
 raw_data/boundaries/*.zip
 raw_data/land_cover/*.tif
 raw_data/land_cover/*.tif.*
+!raw_data/land_cover/annual_nlcd_2000.tif
+!raw_data/land_cover/annual_nlcd_2010.tif
+!raw_data/land_cover/annual_nlcd_2020.tif

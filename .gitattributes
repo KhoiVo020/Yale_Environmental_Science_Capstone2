@@ -3,3 +3,5 @@
 raw_data/**/*.csv -text
 raw_data/**/*.txt -text
 raw_data/**/*.geojson -text
+*.tif binary
+*.png binary

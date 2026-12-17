@@ -1,0 +1,59 @@
+{
+  "source": "USGS Annual NLCD Land Cover, CONUS (MRLC native annual series)",
+  "product": "https://doi.org/10.5066/P143HE8T",
+  "services": "https://www.mrlc.gov/data-services-page",
+  "describe_coverage": "https://dmsdata.cr.usgs.gov/geoserver/mrlc_Land-Cover-Native_conus_year_data/wcs?service=WCS&version=1.0.0&request=DescribeCoverage&coverage=mrlc_Land-Cover-Native_conus_year_data:Land-Cover-Native_conus_year_data",
+  "retrieved": "2026-12-17",
+  "crs": "EPSG:5070",
+  "bounds_m": [
+    -2020395,
+    1319745,
+    -1678095,
+    1441875
+  ],
+  "resolution_m": 30,
+  "nodata": 250,
+  "processing": "Concatenated native grid strips west to east. Stored original class codes with lossless DEFLATE compression.",
+  "note": "WCS serves the current release. Compare pixels_sha256 (uint8, row-major) across downloads to detect changed values independently of TIFF encoding.",
+  "layers": {
+    "2000": {
+      "file": "annual_nlcd_2000.tif",
+      "sha256": "0f7d7ed22d3859de2dd5accc3c1221e6e33540f681a804f5844ac0225c6b2337",
+      "pixels_sha256": "aa084c26963ab2a7ba27f97444dfe376aa20cde724b3ea9d2e487bfb8758891d",
+      "urls": [
+        "https://dmsdata.cr.usgs.gov/geoserver/mrlc_Land-Cover-Native_conus_year_data/wcs?service=WCS&version=1.0.0&request=GetCoverage&coverage=mrlc_Land-Cover-Native_conus_year_data%3ALand-Cover-Native_conus_year_data&CRS=EPSG%3A5070&BBOX=-2020395,1319745,-1958955,1441875&time=2000-01-01T00%3A00%3A00.000Z&format=image%2Fgeotiff&resx=30&resy=30",
+        "https://dmsdata.cr.usgs.gov/geoserver/mrlc_Land-Cover-Native_conus_year_data/wcs?service=WCS&version=1.0.0&request=GetCoverage&coverage=mrlc_Land-Cover-Native_conus_year_data%3ALand-Cover-Native_conus_year_data&CRS=EPSG%3A5070&BBOX=-1958955,1319745,-1897515,1441875&time=2000-01-01T00%3A00%3A00.000Z&format=image%2Fgeotiff&resx=30&resy=30",
+        "https://dmsdata.cr.usgs.gov/geoserver/mrlc_Land-Cover-Native_conus_year_data/wcs?service=WCS&version=1.0.0&request=GetCoverage&coverage=mrlc_Land-Cover-Native_conus_year_data%3ALand-Cover-Native_conus_year_data&CRS=EPSG%3A5070&BBOX=-1897515,1319745,-1836075,1441875&time=2000-01-01T00%3A00%3A00.000Z&format=image%2Fgeotiff&resx=30&resy=30",
+        "https://dmsdata.cr.usgs.gov/geoserver/mrlc_Land-Cover-Native_conus_year_data/wcs?service=WCS&version=1.0.0&request=GetCoverage&coverage=mrlc_Land-Cover-Native_conus_year_data%3ALand-Cover-Native_conus_year_data&CRS=EPSG%3A5070&BBOX=-1836075,1319745,-1774635,1441875&time=2000-01-01T00%3A00%3A00.000Z&format=image%2Fgeotiff&resx=30&resy=30",
+        "https://dmsdata.cr.usgs.gov/geoserver/mrlc_Land-Cover-Native_conus_year_data/wcs?service=WCS&version=1.0.0&request=GetCoverage&coverage=mrlc_Land-Cover-Native_conus_year_data%3ALand-Cover-Native_conus_year_data&CRS=EPSG%3A5070&BBOX=-1774635,1319745,-1713195,1441875&time=2000-01-01T00%3A00%3A00.000Z&format=image%2Fgeotiff&resx=30&resy=30",
+        "https://dmsdata.cr.usgs.gov/geoserver/mrlc_Land-Cover-Native_conus_year_data/wcs?service=WCS&version=1.0.0&request=GetCoverage&coverage=mrlc_Land-Cover-Native_conus_year_data%3ALand-Cover-Native_conus_year_data&CRS=EPSG%3A5070&BBOX=-1713195,1319745,-1678095,1441875&time=2000-01-01T00%3A00%3A00.000Z&format=image%2Fgeotiff&resx=30&resy=30"
+      ]
+    },
+    "2010": {
+      "file": "annual_nlcd_2010.tif",
+      "sha256": "bc5f62e59711ab1f29074415f38a2aac80961feb5bdfbdc5930f8f1fedf6334a",
+      "pixels_sha256": "2d297179a488fd882021fd9339ee43d82baa95b2663735296367441e35105d5a",
+      "urls": [
+        "https://dmsdata.cr.usgs.gov/geoserver/mrlc_Land-Cover-Native_conus_year_data/wcs?service=WCS&version=1.0.0&request=GetCoverage&coverage=mrlc_Land-Cover-Native_conus_year_data%3ALand-Cover-Native_conus_year_data&CRS=EPSG%3A5070&BBOX=-2020395,1319745,-1958955,1441875&time=2010-01-01T00%3A00%3A00.000Z&format=image%2Fgeotiff&resx=30&resy=30",
+        "https://dmsdata.cr.usgs.gov/geoserver/mrlc_Land-Cover-Native_conus_year_data/wcs?service=WCS&version=1.0.0&request=GetCoverage&coverage=mrlc_Land-Cover-Native_conus_year_data%3ALand-Cover-Native_conus_year_data&CRS=EPSG%3A5070&BBOX=-1958955,1319745,-1897515,1441875&time=2010-01-01T00%3A00%3A00.000Z&format=image%2Fgeotiff&resx=30&resy=30",
+        "https://dmsdata.cr.usgs.gov/geoserver/mrlc_Land-Cover-Native_conus_year_data/wcs?service=WCS&version=1.0.0&request=GetCoverage&coverage=mrlc_Land-Cover-Native_conus_year_data%3ALand-Cover-Native_conus_year_data&CRS=EPSG%3A5070&BBOX=-1897515,1319745,-1836075,1441875&time=2010-01-01T00%3A00%3A00.000Z&format=image%2Fgeotiff&resx=30&resy=30",
+        "https://dmsdata.cr.usgs.gov/geoserver/mrlc_Land-Cover-Native_conus_year_data/wcs?service=WCS&version=1.0.0&request=GetCoverage&coverage=mrlc_Land-Cover-Native_conus_year_data%3ALand-Cover-Native_conus_year_data&CRS=EPSG%3A5070&BBOX=-1836075,1319745,-1774635,1441875&time=2010-01-01T00%3A00%3A00.000Z&format=image%2Fgeotiff&resx=30&resy=30",
+        "https://dmsdata.cr.usgs.gov/geoserver/mrlc_Land-Cover-Native_conus_year_data/wcs?service=WCS&version=1.0.0&request=GetCoverage&coverage=mrlc_Land-Cover-Native_conus_year_data%3ALand-Cover-Native_conus_year_data&CRS=EPSG%3A5070&BBOX=-1774635,1319745,-1713195,1441875&time=2010-01-01T00%3A00%3A00.000Z&format=image%2Fgeotiff&resx=30&resy=30",
+        "https://dmsdata.cr.usgs.gov/geoserver/mrlc_Land-Cover-Native_conus_year_data/wcs?service=WCS&version=1.0.0&request=GetCoverage&coverage=mrlc_Land-Cover-Native_conus_year_data%3ALand-Cover-Native_conus_year_data&CRS=EPSG%3A5070&BBOX=-1713195,1319745,-1678095,1441875&time=2010-01-01T00%3A00%3A00.000Z&format=image%2Fgeotiff&resx=30&resy=30"
+      ]
+    },
+    "2020": {
+      "file": "annual_nlcd_2020.tif",
+      "sha256": "1a2ec1799546b824cea05800ed1d58ca270d8e5d3b40a3cc6f5369b22edaac19",
+      "pixels_sha256": "69c155369138b8a342626d576c2de2b66790f875391651c30f1dbd9e372f64f4",
+      "urls": [
+        "https://dmsdata.cr.usgs.gov/geoserver/mrlc_Land-Cover-Native_conus_year_data/wcs?service=WCS&version=1.0.0&request=GetCoverage&coverage=mrlc_Land-Cover-Native_conus_year_data%3ALand-Cover-Native_conus_year_data&CRS=EPSG%3A5070&BBOX=-2020395,1319745,-1958955,1441875&time=2020-01-01T00%3A00%3A00.000Z&format=image%2Fgeotiff&resx=30&resy=30",
+        "https://dmsdata.cr.usgs.gov/geoserver/mrlc_Land-Cover-Native_conus_year_data/wcs?service=WCS&version=1.0.0&request=GetCoverage&coverage=mrlc_Land-Cover-Native_conus_year_data%3ALand-Cover-Native_conus_year_data&CRS=EPSG%3A5070&BBOX=-1958955,1319745,-1897515,1441875&time=2020-01-01T00%3A00%3A00.000Z&format=image%2Fgeotiff&resx=30&resy=30",
+        "https://dmsdata.cr.usgs.gov/geoserver/mrlc_Land-Cover-Native_conus_year_data/wcs?service=WCS&version=1.0.0&request=GetCoverage&coverage=mrlc_Land-Cover-Native_conus_year_data%3ALand-Cover-Native_conus_year_data&CRS=EPSG%3A5070&BBOX=-1897515,1319745,-1836075,1441875&time=2020-01-01T00%3A00%3A00.000Z&format=image%2Fgeotiff&resx=30&resy=30",
+        "https://dmsdata.cr.usgs.gov/geoserver/mrlc_Land-Cover-Native_conus_year_data/wcs?service=WCS&version=1.0.0&request=GetCoverage&coverage=mrlc_Land-Cover-Native_conus_year_data%3ALand-Cover-Native_conus_year_data&CRS=EPSG%3A5070&BBOX=-1836075,1319745,-1774635,1441875&time=2020-01-01T00%3A00%3A00.000Z&format=image%2Fgeotiff&resx=30&resy=30",
+        "https://dmsdata.cr.usgs.gov/geoserver/mrlc_Land-Cover-Native_conus_year_data/wcs?service=WCS&version=1.0.0&request=GetCoverage&coverage=mrlc_Land-Cover-Native_conus_year_data%3ALand-Cover-Native_conus_year_data&CRS=EPSG%3A5070&BBOX=-1774635,1319745,-1713195,1441875&time=2020-01-01T00%3A00%3A00.000Z&format=image%2Fgeotiff&resx=30&resy=30",
+        "https://dmsdata.cr.usgs.gov/geoserver/mrlc_Land-Cover-Native_conus_year_data/wcs?service=WCS&version=1.0.0&request=GetCoverage&coverage=mrlc_Land-Cover-Native_conus_year_data%3ALand-Cover-Native_conus_year_data&CRS=EPSG%3A5070&BBOX=-1713195,1319745,-1678095,1441875&time=2020-01-01T00%3A00%3A00.000Z&format=image%2Fgeotiff&resx=30&resy=30"
+      ]
+    }
+  }
+}

@@ -1,19 +1,16 @@
-# Land-cover inputs: next step
+# Annual NLCD land cover
 
-No rasters or calculated land-conversion results are included yet.
+The three GeoTIFFs in this folder cover Orange and Riverside Counties, California, in 2000, 2010 and 2020. Each file is a rectangular subset of the [USGS Annual NLCD land cover product for the conterminous United States](https://www.usgs.gov/centers/eros/science/usgs-eros-archive-land-cover-annual-nlcd-collection-12-land-cover), downloaded on December 17, 2026 through the [MRLC Web Coverage Service](https://www.mrlc.gov/data-services-page). The product DOI is [10.5066/P143HE8T](https://doi.org/10.5066/P143HE8T).
 
-1. Open the [MRLC Viewer](https://www.mrlc.gov/viewer/) and select an area
-   covering Orange and Riverside Counties. A bounding rectangle can include
-   both counties; apply the exact county masks during processing.
-2. Request Annual NLCD **Collection 1.2 Land Cover**, years **2000, 2010,
-   2020**, as GeoTIFFs. Preserve native resolution and alignment; avoid
-   resampling. The viewer delivers download instructions by email.
-3. Save the downloaded layers here using project names
-   `annual_nlcd_2000.tif`, `annual_nlcd_2010.tif`, and `annual_nlcd_2020.tif`.
-   These are local naming choices, not promised provider filenames.
-4. Retain metadata, download dates, original names, and checksums. Verify
-   matching collection, CRS, grid, year, coverage, and categorical values
-   before following the [analysis plan](../../docs/land_cover_analysis_plan.md).
+## What the files contain
 
-[USGS access instructions](https://www.usgs.gov/centers/eros/science/annual-nlcd-data-access)
-describe download options. Keep large source rasters outside Git history.
+- Each cell holds a [land-cover category](https://www.mrlc.gov/data/legends/annual-nlcd-land-cover-legend). Codes 21–24 represent developed land. The value 250 marks missing data.
+- Each layer has 11,410 columns and 4,071 rows on the same 30 m equal-area grid (EPSG:5070). The footprint extends to the first grid edges beyond the two county polygons.
+- The [download script](../../scripts/0_download_land_cover.py) requests six adjacent strips per year and checks their dimensions, coordinates, encoding and NoData value. It places the strips side by side and saves the original categorical values with lossless compression. It records the requested year in each file.
+- The [cleaning script](../../scripts/1_clean_land_cover.py) applies the fixed county polygons and the common coverage mask. The original rectangles include cells outside the counties.
+
+## Reproducing the snapshot
+
+Use the committed files for the reported analysis. [Source metadata](source_metadata.json) records the service, access date, grid, exact requests, and SHA-256 hashes of both the saved GeoTIFFs and their uncompressed pixel values.
+
+To request fresh data, run `python scripts/0_download_land_cover.py` from the repository root. This optional step replaces all three files and the metadata. The service supplies its current release without a version parameter. Compare the new `pixels_sha256` values with those in Git before rerunning the analysis. Compression or software changes can affect file hashes even when cell values agree.
